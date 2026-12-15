@@ -208,6 +208,20 @@ class MandadoTest extends TestCase
         $this->assertSame('EN_CAMINO', $mandado->fresh()->estado);
     }
 
+    public function test_el_contador_de_notificaciones_no_borra_los_mensajes_pendientes(): void
+    {
+        $this->actingAs($this->cliente)
+            ->from('/mandados/nuevo')
+            ->post('/mandados/confirmar', $this->datos(['destino_id' => 1]))
+            ->assertRedirect('/mandados/nuevo');
+
+        // El panel consulta el contador cada 5 s y puede caer justo antes de cargar la página.
+        $this->getJson('/notificaciones/contador')->assertOk();
+
+        $this->get('/mandados/nuevo')
+            ->assertSee('El destino debe ser diferente del origen');
+    }
+
     private function otroCliente(): User
     {
         return User::forceCreate([

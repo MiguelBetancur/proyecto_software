@@ -24,6 +24,10 @@ class NotificacionController extends Controller
     /** Contador de no leídas; el panel lo consulta cada 5 segundos. */
     public function contador(Request $request)
     {
+        // Esta consulta corre en segundo plano: no debe gastar los mensajes y errores
+        // que están esperando a la siguiente página.
+        $request->session()->reflash();
+
         return response()->json([
             'no_leidas' => $request->user()->notificacionesNoLeidas()->count(),
         ]);
