@@ -53,20 +53,21 @@
                 Mis turnos
             </span>
 
-            <span class="sidebar-pendiente">
+            @php($noLeidas = auth()->user()->notificacionesNoLeidas()->count())
+
+            <a href="{{ route('notificaciones.index') }}"
+               class="{{ request()->routeIs('notificaciones.*') ? 'activo' : '' }}">
 
                 <i class="bi bi-bell"></i>
                 Notificaciones
 
-                @if(($notificacionesPendientes ?? 0) > 0)
+                <span class="sidebar-contador"
+                      id="contador-notificaciones"
+                      @if($noLeidas === 0) hidden @endif>
+                    {{ $noLeidas }}
+                </span>
 
-                    <span class="sidebar-contador">
-                        {{ $notificacionesPendientes }}
-                    </span>
-
-                @endif
-
-            </span>
+            </a>
 
             <span class="sidebar-etiqueta">
                 MI CUENTA
@@ -114,5 +115,27 @@
     </section>
 
 </div>
+
+@push('scripts')
+<script>
+    // SCRUM-30: el contador de notificaciones se actualiza cada 5 segundos sin recargar.
+    (function () {
+        const contador = document.getElementById('contador-notificaciones');
+        if (!contador) return;
+
+        setInterval(async function () {
+            try {
+                const respuesta = await fetch('{{ route('notificaciones.contador') }}', {
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (!respuesta.ok) return;
+                const datos = await respuesta.json();
+                contador.textContent = datos.no_leidas;
+                contador.hidden = datos.no_leidas === 0;
+            } catch (e) { /* sin conexión: se intenta de nuevo en 5 s */ }
+        }, 5000);
+    })();
+</script>
+@endpush
 
 @endsection

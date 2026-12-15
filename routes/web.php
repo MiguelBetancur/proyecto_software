@@ -3,6 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HistorialEstadoController;
+use App\Http\Controllers\NotificacionController;
 
 Route::get('/', function () {
     return view('inicio');
@@ -29,6 +31,23 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
+
+    // SCRUM-30: notificaciones
+    Route::get('/notificaciones', [NotificacionController::class, 'index'])
+        ->name('notificaciones.index');
+
+    Route::get('/notificaciones/contador', [NotificacionController::class, 'contador'])
+        ->name('notificaciones.contador');
+
+    Route::post('/notificaciones/leer-todas', [NotificacionController::class, 'marcarTodas'])
+        ->name('notificaciones.leerTodas');
+
+    Route::post('/notificaciones/{notificacion}/leida', [NotificacionController::class, 'marcarLeida'])
+        ->name('notificaciones.leer');
+
+    // SCRUM-29: historial de estados de un mandado
+    Route::get('/mandados/{mandado}/historial', [HistorialEstadoController::class, 'show'])
+        ->name('mandados.historial');
 
     Route::post('/logout', [AuthController::class, 'cerrarSesion'])
         ->name('logout');

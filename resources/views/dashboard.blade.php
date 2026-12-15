@@ -190,7 +190,7 @@
                 pendientes de leer.
             </p>
 
-            <small>Próximamente</small>
+            <a href="{{ route('notificaciones.index') }}">Ver notificaciones</a>
         </div>
 
     </div>
@@ -246,6 +246,7 @@
                         <th>Servicio</th>
                         <th>Fecha</th>
                         <th>Estado</th>
+                        <th></th>
                     </tr>
 
                 </thead>
@@ -276,6 +277,13 @@
 
                                 </span>
 
+                            </td>
+
+                            <td>
+                                <a href="{{ route('mandados.historial', $mandado) }}">
+                                    <i class="bi bi-clock-history"></i>
+                                    Historial
+                                </a>
                             </td>
 
                         </tr>
