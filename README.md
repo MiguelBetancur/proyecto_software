@@ -1,59 +1,125 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# mandaBot (ManDaDiBot)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistema web de mandados y filas atendidos por robots virtuales. Proyecto semestral de **Ingeniería de Software I** (man-4100553-1-2026-03), Universidad Nacional de Colombia, sede Manizales.
 
-## About Laravel
+Un cliente se registra, solicita un mandado (tipo, descripción, origen y destino), el sistema le asigna automáticamente un robot disponible y el mandado avanza por sus estados. El cliente recibe notificaciones en cada cambio y puede consultar el historial; el operador supervisa las solicitudes activas.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+**Equipo:** Miguel Andrés Betancur Valencia · Simón Alberto Casadiego Chacón · Miguel Rivera
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**Jira:** proyecto **ManDaDiBot** (clave `SCRUM`) · sprint *Sprint 1 – Incremento funcional*
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Tecnologías
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+| Capa | Tecnología |
+|------|------------|
+| Backend | PHP 8.3 · Laravel 12 |
+| Base de datos | SQLite (archivo `database/database.sqlite`) |
+| Frontend | Blade · CSS propio (`public/css/mandabot.css`) · Bootstrap Icons |
+| Pruebas | PHPUnit (`php artisan test`) |
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Requisitos
 
-## Laravel Sponsors
+- **PHP 8.2 o superior** con las extensiones `curl`, `fileinfo`, `mbstring`, `openssl`, `pdo_sqlite`, `sqlite3` y `zip`.
+- **Composer** 2.x.
+- Git.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Comprobar: `php -v` y `php -m`.
 
-### Premium Partners
+> **Windows con Laragon/XAMPP:** si `php -v` muestra 8.1 o menos, descarga PHP 8.3 (*VS16 x64 Thread Safe*) de windows.php.net, descomprímelo en `C:\laragon\bin\php\`, crea `php.ini` a partir de `php.ini-development` y activa las extensiones de arriba (quitar el `;` de `extension_dir = "ext"` y de cada `extension=`).
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Instalación
 
-## Contributing
+```bash
+git clone https://github.com/MiguelBetancur/proyecto_software.git
+cd proyecto_software
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+composer install
+cp .env.example .env
+php artisan key:generate
 
-## Code of Conduct
+touch database/database.sqlite        # en CMD de Windows: type nul > database\database.sqlite
+php artisan migrate --seed
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Ejecutar
 
-## Security Vulnerabilities
+```bash
+php artisan serve
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Abrir **http://127.0.0.1:8000**.
 
-## License
+### Usuarios de prueba
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Todos con la contraseña **`Mandabot123*`**:
+
+| Rol | Correo |
+|-----|--------|
+| Cliente | `cliente@mandabot.com` |
+| Operador | `operador@mandabot.com` |
+| Administrador | `admin@mandabot.com` |
+| Establecimiento aliado | `aliado@mandabot.com` |
+
+Los seeders también crean el catálogo (tipos de mandado, ubicaciones, establecimientos) y 5 robots (`MB-001` a `MB-005`).
+
+Para volver a dejar la base de datos limpia: `php artisan migrate:fresh --seed`.
+
+## Pruebas automatizadas
+
+```bash
+php artisan test
+```
+
+Las pruebas usan una base de datos en memoria, así que no tocan los datos locales.
+
+| Archivo | Qué verifica |
+|---------|--------------|
+| `tests/Feature/EstadoMandadoServiceTest.php` | Transiciones válidas e inválidas, historial y notificaciones (SCRUM-29) |
+| `tests/Feature/AsignacionRobotServiceTest.php` | Asignación automática de robot, espera sin robots, liberación (SCRUM-26) |
+| `tests/Feature/NotificacionesHistorialTest.php` | Centro de notificaciones y vista de historial, permisos (SCRUM-30, SCRUM-29) |
+| `tests/Feature/PersistenciaTest.php` | 20 solicitudes se conservan sin referencias huérfanas (SCRUM-50) |
+
+### Verificación manual de persistencia (SCRUM-50)
+
+```bash
+php artisan mandabot:persistencia crear       # crea 20 solicitudes y guarda una "foto"
+# detener el servidor o reiniciar el equipo
+php artisan mandabot:persistencia verificar   # compara con la foto y busca referencias huérfanas
+```
+
+## Estructura principal
+
+```
+app/
+├── Http/Controllers/
+│   ├── AuthController.php              registro, inicio y cierre de sesión
+│   ├── DashboardController.php         panel según el rol
+│   ├── NotificacionController.php      centro de notificaciones
+│   └── HistorialEstadoController.php   historial de estados de un mandado
+├── Services/
+│   ├── EstadoMandadoService.php        ÚNICO punto para cambiar el estado de un mandado
+│   └── AsignacionRobotService.php      asignación y liberación de robots
+├── Models/                             User, Mandado, Robot, Simulacion, HistorialEstado, Notificacion, …
+└── Console/Commands/VerificarPersistencia.php
+database/migrations · database/seeders
+resources/views/                        vistas Blade (layouts/panel, notificaciones, mandados, …)
+routes/web.php
+```
+
+### Estados de un mandado
+
+```
+SOLICITADO → ASIGNADO → EN_CAMINO → EN_EJECUCION → COMPLETADO
+     │            │          │            │
+     └─ CANCELADO ┘          └── RECHAZADO (desde cualquier estado activo)
+```
+
+Todo cambio de estado pasa por `EstadoMandadoService::cambiarEstado()`, que valida la transición, guarda el historial (quién y por qué) y notifica al cliente. Al llegar a un estado final, el robot se libera y se asigna a la solicitud en espera más antigua.
+
+## Forma de trabajo
+
+- Rama principal: `main`. Cada integrante trabaja en su rama (`betancur`, `simon`, `rivera`) y entrega con Pull Request.
+- Los mensajes de commit empiezan con la clave de Jira, por ejemplo `SCRUM-26: asignacion automatica de robot`.
+- Antes de empezar: `git checkout main && git pull`, luego `git checkout <rama> && git merge main`.
