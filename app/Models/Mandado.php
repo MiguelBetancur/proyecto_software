@@ -26,6 +26,18 @@ class Mandado extends Model
     public function establecimiento() { return $this->belongsTo(Establecimiento::class); }
     public function turno()           { return $this->hasOne(Turno::class); }
     public function simulaciones()    { return $this->hasMany(Simulacion::class); }
+
+    /** Simulación en curso (robot trabajando en este mandado). */
+    public function simulacionActiva()
+    {
+        return $this->hasOne(Simulacion::class)->whereNull('fin')->latestOfMany();
+    }
+
+    /** Robot asignado actualmente, o null si no tiene. */
+    public function robotAsignado(): ?Robot
+    {
+        return $this->simulacionActiva()->first()?->robot;
+    }
     public function notificaciones()  { return $this->hasMany(Notificacion::class); }
 
     public function historialEstados()

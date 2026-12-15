@@ -99,6 +99,11 @@ class EstadoMandadoService
                 'fecha'      => now(),
             ]);
 
+            // Al terminar, el robot queda libre para otra solicitud.
+            if (in_array($nuevo, self::FINALES, true)) {
+                app(AsignacionRobotService::class)->liberar($mandado);
+            }
+
             return $mandado;
         });
     }
