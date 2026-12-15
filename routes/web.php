@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HistorialEstadoController;
+use App\Http\Controllers\MandadoController;
 use App\Http\Controllers\NotificacionController;
 
 Route::get('/', function () {
@@ -31,6 +32,13 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
+
+    // SCRUM-21: solicitud de mandados
+    Route::get('/mandados/nuevo', [MandadoController::class, 'create'])
+        ->name('mandados.create');
+
+    Route::post('/mandados/confirmar', [MandadoController::class, 'confirmar'])
+        ->name('mandados.confirmar');
 
     // SCRUM-30: notificaciones
     Route::get('/notificaciones', [NotificacionController::class, 'index'])

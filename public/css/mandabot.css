@@ -2018,3 +2018,15 @@ img {
 .linea-tiempo p {
     margin-top: 6px;
 }
+
+/* =========================================
+   SOLICITUD DE MANDADOS (SCRUM-21)
+========================================= */
+
+.formulario-mandado {
+    max-width: 640px;
+}
+
+textarea.form-control {
+    resize: vertical;
+}
