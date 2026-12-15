@@ -33,7 +33,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
 
-    // SCRUM-21 y SCRUM-24: solicitud y listado de mandados
+    // SCRUM-21 a SCRUM-24: solicitar, listar, ver y cancelar mandados
     Route::get('/mandados', [MandadoController::class, 'index'])
         ->name('mandados.index');
 
@@ -45,6 +45,13 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/mandados/confirmar', [MandadoController::class, 'confirmar'])
         ->name('mandados.confirmar');
+
+    // Debe ir después de /mandados/nuevo para que "nuevo" no se tome como un id.
+    Route::get('/mandados/{mandado}', [MandadoController::class, 'show'])
+        ->name('mandados.show');
+
+    Route::post('/mandados/{mandado}/cancelar', [MandadoController::class, 'cancelar'])
+        ->name('mandados.cancelar');
 
     // SCRUM-30: notificaciones
     Route::get('/notificaciones', [NotificacionController::class, 'index'])

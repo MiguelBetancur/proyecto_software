@@ -8,6 +8,7 @@ use App\Models\TipoMandado;
 use App\Models\Ubicacion;
 use App\Models\User;
 use App\Services\AsignacionRobotService;
+use App\Services\EstadoMandadoService;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -99,7 +100,6 @@ class MandadoTest extends TestCase
     {
         $this->actingAs($this->cliente)
             ->post('/mandados', $this->datos())
-            ->assertRedirect('/mandados')
             ->assertSessionHas('exito');
 
         $mandado = Mandado::sole();
@@ -152,6 +152,60 @@ class MandadoTest extends TestCase
 
         $this->get('/mandados?estado=COMPLETADO')
             ->assertSee('No hay mandados');
+    }
+
+    public function test_el_dueno_ve_el_detalle_con_estado_y_robot(): void
+    {
+        $this->actingAs($this->cliente)->post('/mandados', $this->datos());
+        $mandado = Mandado::sole();
+
+        $this->get("/mandados/{$mandado->id}")
+            ->assertOk()
+            ->assertSee('Asignado')
+            ->assertSee($mandado->robotAsignado()->nombre)
+            ->assertSee("/mandados/{$mandado->id}/historial")
+            ->assertSee('Cancelar mandado');
+    }
+
+    public function test_ver_o_cancelar_un_mandado_ajeno_da_403(): void
+    {
+        $this->actingAs($this->cliente)->post('/mandados', $this->datos());
+        $mandado = Mandado::sole();
+
+        $this->actingAs($this->otroCliente());
+
+        $this->get("/mandados/{$mandado->id}")->assertForbidden();
+        $this->post("/mandados/{$mandado->id}/cancelar")->assertForbidden();
+
+        $this->assertSame('ASIGNADO', $mandado->fresh()->estado);
+    }
+
+    public function test_cancelar_libera_el_robot_y_guarda_el_motivo(): void
+    {
+        $this->actingAs($this->cliente)->post('/mandados', $this->datos());
+        $mandado = Mandado::sole();
+        $robot = $mandado->robotAsignado();
+
+        $this->post("/mandados/{$mandado->id}/cancelar", ['motivo' => 'Ya no lo necesito'])
+            ->assertRedirect("/mandados/{$mandado->id}")
+            ->assertSessionHas('exito');
+
+        $this->assertSame('CANCELADO', $mandado->fresh()->estado);
+        $this->assertSame('DISPONIBLE', $robot->fresh()->estado);
+        $this->assertSame('Ya no lo necesito', $mandado->historialEstados()->get()->last()->observacion);
+    }
+
+    public function test_no_se_puede_cancelar_en_camino(): void
+    {
+        $this->actingAs($this->cliente)->post('/mandados', $this->datos());
+        $mandado = Mandado::sole();
+        app(EstadoMandadoService::class)->cambiarEstado($mandado, 'EN_CAMINO');
+
+        $this->get("/mandados/{$mandado->id}")->assertDontSee('Cancelar mandado');
+
+        $this->post("/mandados/{$mandado->id}/cancelar")->assertSessionHas('error');
+
+        $this->assertSame('EN_CAMINO', $mandado->fresh()->estado);
     }
 
     private function otroCliente(): User

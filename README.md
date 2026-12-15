@@ -79,6 +79,7 @@ Las pruebas usan una base de datos en memoria, así que no tocan los datos local
 | `tests/Feature/EstadoMandadoServiceTest.php` | Transiciones válidas e inválidas, historial y notificaciones (SCRUM-29) |
 | `tests/Feature/AsignacionRobotServiceTest.php` | Asignación automática de robot, espera sin robots, liberación (SCRUM-26) |
 | `tests/Feature/NotificacionesHistorialTest.php` | Centro de notificaciones y vista de historial, permisos (SCRUM-30, SCRUM-29) |
+| `tests/Feature/MandadoTest.php` | Validaciones, confirmación, "Mis mandados", detalle y cancelación (SCRUM-21 a 24) |
 | `tests/Feature/PersistenciaTest.php` | 20 solicitudes se conservan sin referencias huérfanas (SCRUM-50) |
 
 ### Verificación manual de persistencia (SCRUM-50)
@@ -96,6 +97,7 @@ app/
 ├── Http/Controllers/
 │   ├── AuthController.php              registro, inicio y cierre de sesión
 │   ├── DashboardController.php         panel según el rol
+│   ├── MandadoController.php           solicitar, listar, ver y cancelar mandados
 │   ├── NotificacionController.php      centro de notificaciones
 │   └── HistorialEstadoController.php   historial de estados de un mandado
 ├── Services/

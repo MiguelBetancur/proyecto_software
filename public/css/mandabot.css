@@ -2068,3 +2068,7 @@ textarea.form-control {
     color: #92400e;
     border: 1px solid #fde68a;
 }
+
+.cancelar-mandado {
+    margin-top: 20px;
+}

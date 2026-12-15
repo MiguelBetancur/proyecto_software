@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\TransicionInvalidaException;
 use App\Models\Mandado;
 use App\Models\TipoMandado;
 use App\Models\Ubicacion;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
 /**
- * SCRUM-21 y SCRUM-24: solicitud y listado de los mandados del cliente.
+ * SCRUM-21 a SCRUM-24: solicitar, listar, ver y cancelar los mandados del cliente.
  */
 class MandadoController extends Controller
 {
@@ -86,12 +87,49 @@ class MandadoController extends Controller
 
         $robot = $robots->asignar($mandado);
 
-        return redirect()->route('mandados.index')->with(
+        return redirect()->route('mandados.show', $mandado)->with(
             $robot ? 'exito' : 'aviso',
             $robot
                 ? "Mandado #{$mandado->id} creado. Robot {$robot->nombre} asignado."
                 : AsignacionRobotService::MENSAJE_ESPERA
         );
+    }
+
+    /** SCRUM-23: detalle de un mandado propio. */
+    public function show(Request $request, Mandado $mandado, EstadoMandadoService $estados)
+    {
+        $this->verificarDueno($request, $mandado);
+
+        $mandado->load(['tipo', 'origen', 'destino']);
+
+        return view('mandados.show', [
+            'mandado'       => $mandado,
+            'puedeCancelar' => $estados->puedeCambiar($mandado, 'CANCELADO'),
+        ]);
+    }
+
+    /** SCRUM-22: cancelación. El servicio libera el robot y notifica. */
+    public function cancelar(Request $request, Mandado $mandado, EstadoMandadoService $estados)
+    {
+        $this->verificarDueno($request, $mandado);
+
+        $datos = $request->validate(
+            ['motivo' => ['nullable', 'string', 'max:255']],
+            ['motivo.max' => 'El motivo no puede superar los :max caracteres.']
+        );
+
+        try {
+            $estados->cambiarEstado($mandado, 'CANCELADO', $request->user(), $datos['motivo'] ?? null);
+        } catch (TransicionInvalidaException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('mandados.show', $mandado)->with('exito', 'Mandado cancelado.');
+    }
+
+    private function verificarDueno(Request $request, Mandado $mandado): void
+    {
+        abort_unless($mandado->user_id === $request->user()->id, 403, 'Acceso denegado.');
     }
 
     /** Valida los datos de una solicitud y los devuelve. */

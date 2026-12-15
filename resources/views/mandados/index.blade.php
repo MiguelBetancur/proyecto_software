@@ -70,6 +70,11 @@
                                 </span>
                             </td>
                             <td>
+                                <a href="{{ route('mandados.show', $mandado) }}">
+                                    <i class="bi bi-eye"></i>
+                                    Ver
+                                </a>
+                                ·
                                 <a href="{{ route('mandados.historial', $mandado) }}">
                                     <i class="bi bi-clock-history"></i>
                                     Historial
