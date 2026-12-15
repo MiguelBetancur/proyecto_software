@@ -43,8 +43,5 @@ class Turno extends Model
             ->where('numero', '<', $this->numero)
             ->count() + 1;
     }
-    public function turno()
-    {
-        return $this->hasOne(Turno::class);
-    }
+    
 }
