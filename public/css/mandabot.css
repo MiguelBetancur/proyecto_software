@@ -1888,3 +1888,133 @@ img {
     }
 
 }
+
+/* =========================================
+   NOTIFICACIONES E HISTORIAL (SCRUM-29, SCRUM-30)
+========================================= */
+
+.btn-pequeno {
+    padding: 6px 12px;
+    font-size: 13px;
+}
+
+.lista-notificaciones {
+    list-style: none;
+}
+
+.notificacion {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 4px;
+    border-bottom: 1px solid var(--border);
+}
+
+.notificacion:last-child {
+    border-bottom: none;
+}
+
+.notificacion-icono {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+}
+
+.notificacion-cuerpo {
+    flex: 1;
+}
+
+.notificacion-cuerpo p {
+    margin: 4px 0;
+    color: var(--text);
+}
+
+.notificacion-cuerpo small {
+    color: var(--muted);
+}
+
+.notificacion-cuerpo a {
+    color: var(--primary-dark);
+}
+
+.notificacion-leida {
+    opacity: 0.65;
+}
+
+.notificacion-leida .notificacion-icono {
+    background: var(--border);
+    color: var(--muted);
+}
+
+.paginacion {
+    margin-top: 16px;
+}
+
+.paginacion ul {
+    display: flex;
+    gap: 10px;
+    list-style: none;
+}
+
+.historial-resumen {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.historial-resumen .card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-start;
+}
+
+.historial-resumen .card > span:first-child {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.linea-tiempo {
+    list-style: none;
+    margin-top: 12px;
+    border-left: 2px solid var(--border);
+    margin-left: 8px;
+}
+
+.linea-tiempo li {
+    position: relative;
+    padding: 0 0 22px 24px;
+}
+
+.linea-punto {
+    position: absolute;
+    left: -8px;
+    top: 4px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 3px solid var(--white);
+    background: var(--primary);
+}
+
+.linea-estados {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+}
+
+.linea-tiempo small {
+    color: var(--muted);
+}
+
+.linea-tiempo p {
+    margin-top: 6px;
+}
