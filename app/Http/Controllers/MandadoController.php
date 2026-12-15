@@ -2,17 +2,47 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Mandado;
 use App\Models\TipoMandado;
 use App\Models\Ubicacion;
+use App\Services\AsignacionRobotService;
+use App\Services\EstadoMandadoService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
 /**
- * SCRUM-21: solicitud de mandados del cliente.
+ * SCRUM-21 y SCRUM-24: solicitud y listado de los mandados del cliente.
  */
 class MandadoController extends Controller
 {
+    /** SCRUM-24: "Mis mandados", solo los del usuario. */
+    public function index(Request $request)
+    {
+        $estado = $request->query('estado');
+
+        // Un estado que no existe se ignora y se muestran todos.
+        if (!is_string($estado) || !isset(EstadoMandadoService::NOMBRES[$estado])) {
+            $estado = null;
+        }
+
+        $mandados = $request->user()
+            ->mandados()
+            ->with('tipo')
+            ->when($estado, fn ($consulta) => $consulta->where('estado', $estado))
+            ->latest()
+            ->latest('id')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('mandados.index', [
+            'mandados' => $mandados,
+            'estado'   => $estado,
+            'estados'  => EstadoMandadoService::NOMBRES,
+        ]);
+    }
+
     public function create()
     {
         return view('mandados.create', [
@@ -21,11 +51,47 @@ class MandadoController extends Controller
         ]);
     }
 
+    /** Muestra el resumen. Todavía no se crea nada. */
     public function confirmar(Request $request)
     {
-        $this->validarSolicitud($request);
+        $datos = $this->validarSolicitud($request);
 
-        return back()->withInput();
+        return view('mandados.confirmar', [
+            'datos'   => $datos,
+            'tipo'    => TipoMandado::find($datos['tipo_mandado_id']),
+            'origen'  => Ubicacion::find($datos['origen_id']),
+            'destino' => Ubicacion::find($datos['destino_id']),
+        ]);
+    }
+
+    /** Crea el mandado confirmado y le intenta asignar un robot. */
+    public function store(Request $request, EstadoMandadoService $estados, AsignacionRobotService $robots)
+    {
+        // "Corregir" devuelve al formulario con lo que ya había escrito.
+        if ($request->has('corregir')) {
+            return redirect()->route('mandados.create')->withInput();
+        }
+
+        $datos = $this->validarSolicitud($request);
+
+        $mandado = DB::transaction(function () use ($request, $datos, $estados) {
+            $mandado = Mandado::create($datos + [
+                'user_id'       => $request->user()->id,
+                'confirmado_en' => now(),
+            ]);
+            $estados->registrarCreacion($mandado, $request->user());
+
+            return $mandado;
+        });
+
+        $robot = $robots->asignar($mandado);
+
+        return redirect()->route('mandados.index')->with(
+            $robot ? 'exito' : 'aviso',
+            $robot
+                ? "Mandado #{$mandado->id} creado. Robot {$robot->nombre} asignado."
+                : AsignacionRobotService::MENSAJE_ESPERA
+        );
     }
 
     /** Valida los datos de una solicitud y los devuelve. */

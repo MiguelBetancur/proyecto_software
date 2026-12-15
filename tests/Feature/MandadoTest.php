@@ -3,11 +3,14 @@
 namespace Tests\Feature;
 
 use App\Models\Mandado;
+use App\Models\Robot;
 use App\Models\TipoMandado;
 use App\Models\Ubicacion;
 use App\Models\User;
+use App\Services\AsignacionRobotService;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class MandadoTest extends TestCase
@@ -79,5 +82,83 @@ class MandadoTest extends TestCase
             ->assertSessionDoesntHaveErrors();
 
         $this->assertSame(0, Mandado::count());
+    }
+
+    public function test_el_resumen_no_crea_nada_hasta_confirmar(): void
+    {
+        $this->actingAs($this->cliente)
+            ->post('/mandados/confirmar', $this->datos())
+            ->assertOk()
+            ->assertSee('Confirmar mandado')
+            ->assertSee('Recoger un paquete en recepción');
+
+        $this->assertSame(0, Mandado::count());
+    }
+
+    public function test_al_confirmar_se_crea_con_historial_y_robot(): void
+    {
+        $this->actingAs($this->cliente)
+            ->post('/mandados', $this->datos())
+            ->assertRedirect('/mandados')
+            ->assertSessionHas('exito');
+
+        $mandado = Mandado::sole();
+
+        $this->assertSame($this->cliente->id, $mandado->user_id);
+        $this->assertSame('ASIGNADO', $mandado->estado);
+        $this->assertNotNull($mandado->confirmado_en);
+        $this->assertNotNull($mandado->robotAsignado());
+        $this->assertSame(
+            ['SOLICITADO', 'ASIGNADO'],
+            $mandado->historialEstados->pluck('estado_nuevo')->all()
+        );
+    }
+
+    public function test_sin_robots_queda_en_espera_con_aviso(): void
+    {
+        Robot::query()->update(['estado' => 'OCUPADO']);
+
+        $this->actingAs($this->cliente)
+            ->post('/mandados', $this->datos())
+            ->assertSessionHas('aviso', AsignacionRobotService::MENSAJE_ESPERA);
+
+        $this->assertSame('SOLICITADO', Mandado::sole()->estado);
+    }
+
+    public function test_corregir_vuelve_al_formulario_sin_crear(): void
+    {
+        $this->actingAs($this->cliente)
+            ->post('/mandados', $this->datos(['corregir' => '1']))
+            ->assertRedirect('/mandados/nuevo')
+            ->assertSessionHasInput('descripcion');
+
+        $this->assertSame(0, Mandado::count());
+    }
+
+    public function test_mis_mandados_solo_muestra_los_propios_y_filtra_por_estado(): void
+    {
+        $this->actingAs($this->cliente)
+            ->get('/mandados')
+            ->assertOk()
+            ->assertSee('No hay mandados');
+
+        $this->post('/mandados', $this->datos());
+
+        $otro = $this->otroCliente();
+        Mandado::create($this->datos() + ['user_id' => $otro->id, 'confirmado_en' => now()]);
+
+        $this->get('/mandados')
+            ->assertViewHas('mandados', fn ($mandados) => $mandados->total() === 1);
+
+        $this->get('/mandados?estado=COMPLETADO')
+            ->assertSee('No hay mandados');
+    }
+
+    private function otroCliente(): User
+    {
+        return User::forceCreate([
+            'name' => 'Otro cliente', 'email' => 'otro@mandabot.com',
+            'password' => Hash::make('Mandabot123*'), 'rol' => 'CLIENTE', 'politica_aceptada' => true,
+        ]);
     }
 }

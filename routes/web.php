@@ -33,7 +33,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
 
-    // SCRUM-21: solicitud de mandados
+    // SCRUM-21 y SCRUM-24: solicitud y listado de mandados
+    Route::get('/mandados', [MandadoController::class, 'index'])
+        ->name('mandados.index');
+
+    Route::post('/mandados', [MandadoController::class, 'store'])
+        ->name('mandados.store');
+
     Route::get('/mandados/nuevo', [MandadoController::class, 'create'])
         ->name('mandados.create');
 

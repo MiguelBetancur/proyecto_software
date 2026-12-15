@@ -2030,3 +2030,41 @@ img {
 textarea.form-control {
     resize: vertical;
 }
+
+.resumen-mandado {
+    margin-bottom: 25px;
+}
+
+.resumen-mandado dt {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.resumen-mandado dd {
+    margin-bottom: 14px;
+    color: var(--dark);
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.acciones-formulario,
+.filtro-mandados {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.filtro-mandados {
+    margin-bottom: 20px;
+}
+
+.filtro-mandados .form-control {
+    width: auto;
+}
+
+.alerta-aviso {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+}
