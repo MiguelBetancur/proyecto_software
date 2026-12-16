@@ -12,6 +12,13 @@ class DashboardController extends Controller
 
         abort_unless($usuario->activo, 403);
 
+        if (
+            $usuario->esOperador() &&
+            \Illuminate\Support\Facades\Route::has('operador.solicitudes')
+        ) {
+            return redirect()->route('operador.solicitudes');
+        }
+
         if ($usuario->rol !== 'CLIENTE') {
             return view('dashboard-rol', compact('usuario'));
         }
