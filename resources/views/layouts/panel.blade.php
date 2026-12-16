@@ -38,15 +38,21 @@
 
             </a>
 
-            <span class="sidebar-pendiente">
+            <a href="{{ route('mandados.create') }}"
+               class="{{ request()->routeIs('mandados.create') ? 'activo' : '' }}">
+
                 <i class="bi bi-plus-circle"></i>
                 Nuevo mandado
-            </span>
 
-            <span class="sidebar-pendiente">
+            </a>
+
+            <a href="{{ route('mandados.index') }}"
+               class="{{ request()->routeIs('mandados.index') ? 'activo' : '' }}">
+
                 <i class="bi bi-box-seam"></i>
                 Mis mandados
-            </span>
+
+            </a>
 
             <span class="sidebar-pendiente">
                 <i class="bi bi-ticket-perforated"></i>

@@ -51,18 +51,12 @@
             y aprovecha mejor tu tiempo.
         </p>
 
-        <button type="button"
-                class="btn btn-banner"
-                disabled>
+        <a href="{{ route('mandados.create') }}" class="btn btn-banner">
 
             <i class="bi bi-plus-circle"></i>
             Nuevo mandado
 
-        </button>
-
-        <small class="banner-nota">
-            Módulo próximamente disponible
-        </small>
+        </a>
 
     </div>
 
@@ -157,7 +151,7 @@
         <div>
             <h3>Solicitar mandado</h3>
             <p>Crea una nueva solicitud.</p>
-            <small>Próximamente</small>
+            <a href="{{ route('mandados.create') }}">Solicitar ahora</a>
         </div>
 
     </div>
@@ -280,6 +274,11 @@
                             </td>
 
                             <td>
+                                <a href="{{ route('mandados.show', $mandado) }}">
+                                    <i class="bi bi-eye"></i>
+                                    Ver
+                                </a>
+                                ·
                                 <a href="{{ route('mandados.historial', $mandado) }}">
                                     <i class="bi bi-clock-history"></i>
                                     Historial

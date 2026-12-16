@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HistorialEstadoController;
+use App\Http\Controllers\MandadoController;
 use App\Http\Controllers\NotificacionController;
 
 Route::get('/', function () {
@@ -31,6 +32,26 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
+
+    // SCRUM-21 a SCRUM-24: solicitar, listar, ver y cancelar mandados
+    Route::get('/mandados', [MandadoController::class, 'index'])
+        ->name('mandados.index');
+
+    Route::post('/mandados', [MandadoController::class, 'store'])
+        ->name('mandados.store');
+
+    Route::get('/mandados/nuevo', [MandadoController::class, 'create'])
+        ->name('mandados.create');
+
+    Route::post('/mandados/confirmar', [MandadoController::class, 'confirmar'])
+        ->name('mandados.confirmar');
+
+    // Debe ir después de /mandados/nuevo para que "nuevo" no se tome como un id.
+    Route::get('/mandados/{mandado}', [MandadoController::class, 'show'])
+        ->name('mandados.show');
+
+    Route::post('/mandados/{mandado}/cancelar', [MandadoController::class, 'cancelar'])
+        ->name('mandados.cancelar');
 
     // SCRUM-30: notificaciones
     Route::get('/notificaciones', [NotificacionController::class, 'index'])
