@@ -6,7 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HistorialEstadoController;
 use App\Http\Controllers\MandadoController;
 use App\Http\Controllers\NotificacionController;
-
+use App\Http\Controllers\OperadorController;
 Route::get('/', function () {
     return view('inicio');
 })->name('inicio');
@@ -56,6 +56,25 @@ Route::middleware(['auth', 'inactividad'])->group(function () {
             ->name('mandados.cancelar');
     });
 
+    // SCRUM-35: PANEL DEL OPERADOR
+
+    Route::prefix('operador')
+        ->name('operador.')
+        ->middleware('rol:OPERADOR,ADMINISTRADOR')
+        ->group(function () {
+
+            Route::get('/solicitudes', [
+                OperadorController::class,
+                'index'
+            ])->name('solicitudes');
+
+            Route::get('/solicitudes/datos', [
+                OperadorController::class,
+                'datos'
+            ])->name('datos');
+
+        });
+
     // SCRUM-30: NOTIFICACIONES
 
     Route::get('/notificaciones', [NotificacionController::class, 'index'])
@@ -78,4 +97,4 @@ Route::middleware(['auth', 'inactividad'])->group(function () {
 
     Route::post('/logout', [AuthController::class, 'cerrarSesion'])
         ->name('logout');
-});
+}); 

@@ -40,7 +40,10 @@ class VerificarInactividad
                     ->with('error', 'Sesión cerrada por inactividad.');
             }
 
-            if (!$request->routeIs('notificaciones.contador')) {
+            if (!$request->routeIs(
+                'notificaciones.contador',
+                'operador.datos'
+            )) {
 
                 $request->session()->put(
                     'ultima_actividad',

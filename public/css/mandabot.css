@@ -2072,3 +2072,87 @@ textarea.form-control {
 .cancelar-mandado {
     margin-top: 20px;
 }
+
+
+
+/* =========================================
+   SCRUM-35 - PANEL DEL OPERADOR
+========================================= */
+
+.operador-conexion {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 9px 15px;
+    border-radius: 30px;
+    font-size: 12px;
+    color: #ccfbf1;
+}
+
+.icono-amarillo {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+.operador-filtros {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    align-items: end;
+    gap: 20px;
+    padding: 25px 0;
+}
+
+.operador-filtros .form-group {
+    margin-bottom: 0;
+}
+
+.operador-filtros .btn {
+    min-height: 44px;
+}
+
+.operador-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 10px 0 20px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.btn-historial {
+    background: #ccfbf1;
+    color: #0f766e;
+    padding: 8px 12px;
+    font-size: 12px;
+    border-radius: 8px;
+    white-space: nowrap;
+}
+
+.btn-historial:hover {
+    background: #0f766e;
+    color: white;
+}
+
+#tabla-solicitudes tr:hover {
+    background: #f8fafc;
+}
+
+#solicitudes-vacias[hidden] {
+    display: none;
+}
+
+@media (max-width: 750px) {
+
+    .operador-filtros {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .operador-info {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+}
