@@ -9,7 +9,7 @@ use App\Services\EstadoMandadoService;
 use App\Services\AsignacionRobotService;
 use App\Exceptions\TransicionInvalidaException;
 use Illuminate\Support\Facades\DB;
-
+use App\Models\Robot;
 
 class OperadorController extends Controller
 {
@@ -64,15 +64,31 @@ class OperadorController extends Controller
         $mandados = $consulta
             ->latest('confirmado_en')
             ->get()
-            ->map(function ($mandado) {
+           ->map(function ($mandado) {
 
-                return [
+    $inicio = $mandado->confirmado_en;
+
+    $fin = $mandado->finalizado_en ?? now();
+
+    $duracion = $inicio
+        ? max(0, (int) $inicio->diffInSeconds($fin))
+        : 0;
+
+    return [
+        'duracion' => $duracion,
                     'id' => $mandado->id,
                     'cliente' => $mandado->user?->name,
                     'tipo' => $mandado->tipo?->nombre,
                     'estado' => $mandado->estado,
-                    'transiciones' => app(EstadoMandadoService::class)
-                        ->siguientes($mandado),
+                    'estado_nombre' => EstadoMandadoService::nombre(
+    $mandado->estado
+),
+
+'nombres_estados' => EstadoMandadoService::NOMBRES,
+                  'transiciones' => array_values(array_diff(
+    app(EstadoMandadoService::class)->siguientes($mandado),
+    ['CANCELADO']
+)),
 
                     'url_cambiar_estado' => route(
                         'operador.cambiarEstado',
@@ -108,9 +124,33 @@ class OperadorController extends Controller
                     'estado',
                     'COMPLETADO'
                 )->count(),
+                'robots_disponibles' => Robot::where(
+                    'estado',
+                    'DISPONIBLE'
+                )->count(),
+
+                'robots_totales' => Robot::count(),
             ],
 
             'mandados' => $mandados,
+            'distribucion' => Mandado::selectRaw(
+    'estado, COUNT(*) as total'
+)
+    ->groupBy('estado')
+    ->pluck('total', 'estado'),
+            'ultimas_solicitudes' => Mandado::with(['user', 'tipo'])
+    ->orderByDesc('id')
+    ->limit(20)
+    ->get()
+    ->map(function ($mandado) {
+        return [
+            'id' => $mandado->id,
+            'cliente' => $mandado->user?->name,
+            'tipo' => $mandado->tipo?->nombre,
+        ];
+    }),
+            'robots' => Robot::orderBy('nombre')
+    ->get(['id', 'nombre', 'estado', 'bateria']),
         ]);
     }
     public function cambiarEstado(
@@ -120,8 +160,7 @@ class OperadorController extends Controller
     AsignacionRobotService $asignacion
 ) {
     $datos = $request->validate([
-        'estado' => 'required|string|in:ASIGNADO,EN_CAMINO,EN_EJECUCION,COMPLETADO,CANCELADO,RECHAZADO',
-        'observacion' => 'nullable|string|max:500',
+'estado' => 'required|string|in:ASIGNADO,EN_CAMINO,EN_EJECUCION,COMPLETADO,RECHAZADO',        'observacion' => 'nullable|string|max:500',
     ]);
 
     try {

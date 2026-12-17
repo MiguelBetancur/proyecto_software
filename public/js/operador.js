@@ -12,7 +12,7 @@ const selectorEstado = document.getElementById('nuevo-estado');
 const observacion = document.getElementById('observacion');
 const errorModal = document.getElementById('modal-error');
 const guardarEstado = document.getElementById('guardar-estado');
-
+let graficaMandados = null;
 let mandadoSeleccionado = null;
 
 function abrirModal(mandado) {
@@ -27,8 +27,8 @@ function abrirModal(mandado) {
         '#' + String(mandado.id).padStart(5, '0')
         + ' · ' + mandado.tipo;
 
-    document.getElementById('modal-estado-actual').textContent =
-        mandado.estado.replaceAll('_', ' ');
+document.getElementById('modal-estado-actual').textContent =
+    mandado.estado_nombre;
 
     selectorEstado.replaceChildren();
 
@@ -38,7 +38,7 @@ function abrirModal(mandado) {
 
         opcion.value = estado;
 
-        opcion.textContent = estado.replaceAll('_', ' ');
+      opcion.textContent = mandado.nombres_estados[estado] ?? estado;
 
         selectorEstado.appendChild(opcion);
 
@@ -122,6 +122,78 @@ formulario.addEventListener('submit', async function (evento) {
     let cargando = false;
     let pendiente = false;
 
+    let ultimoMandadoId = null;
+
+function detectarNuevasSolicitudes(solicitudes) {
+
+    const ultimoId = Math.max(
+        0,
+        ...solicitudes.map(m => Number(m.id))
+    );
+
+    if (ultimoMandadoId === null) {
+        ultimoMandadoId = ultimoId;
+        return;
+    }
+
+    const nuevas = solicitudes
+        .filter(m => Number(m.id) > ultimoMandadoId)
+        .sort((a, b) => a.id - b.id);
+
+    nuevas.forEach(mandado => {
+        mostrarAlertaSolicitud(mandado);
+    });
+
+    ultimoMandadoId = Math.max(
+        ultimoMandadoId,
+        ultimoId
+    );
+}
+
+function mostrarAlertaSolicitud(mandado) {
+
+    const contenedor = document.getElementById(
+        'alertas-operador'
+    );
+
+    const alerta = document.createElement('article');
+
+    alerta.className = 'alerta-solicitud';
+
+    alerta.innerHTML = `
+        <div class="alerta-solicitud-icono">
+            <i class="bi bi-bell-fill"></i>
+        </div>
+
+        <div class="alerta-solicitud-contenido">
+            <strong>Nueva solicitud recibida</strong>
+            <span class="alerta-mandado"></span>
+            <p class="alerta-cliente"></p>
+        </div>
+
+        <button type="button"
+                class="alerta-cerrar"
+                aria-label="Cerrar notificación">
+            <i class="bi bi-x-lg"></i>
+        </button>
+
+        <div class="alerta-progreso"></div>
+    `;
+
+    alerta.querySelector('.alerta-mandado').textContent =
+        '#' + String(mandado.id).padStart(5, '0')
+        + ' · ' + (mandado.tipo ?? 'Mandado');
+
+    alerta.querySelector('.alerta-cliente').textContent =
+        'Cliente: ' + (mandado.cliente ?? 'Sin nombre');
+
+    alerta.querySelector('.alerta-cerrar')
+        .addEventListener('click', () => alerta.remove());
+
+    contenedor.appendChild(alerta);
+
+    setTimeout(() => alerta.remove(), 6000);
+}
     function agregarCelda(fila, contenido) {
 
         const celda = document.createElement('td');
@@ -132,6 +204,220 @@ formulario.addEventListener('submit', async function (evento) {
 
         return celda;
     }
+    function mostrarRobots(robots) {
+
+    const contenedor = document.getElementById('flota-robots');
+
+    contenedor.replaceChildren();
+
+    const disponibles = robots.filter(
+        robot => robot.estado === 'DISPONIBLE'
+    ).length;
+
+    document.getElementById('flota-contador').textContent =
+        disponibles + ' de ' + robots.length + ' disponibles';
+
+    robots.forEach(robot => {
+
+        const tarjeta = document.createElement('article');
+
+        const bateria = Math.max(
+            0, Math.min(100, Number(robot.bateria) || 0)
+        );
+
+        const estado = robot.estado === 'DISPONIBLE'
+            ? 'disponible'
+            : robot.estado === 'OCUPADO'
+                ? 'ocupado'
+                : 'fuera-servicio';
+
+        const colorBateria = bateria <= 20
+            ? 'bateria-baja'
+            : bateria <= 50
+                ? 'bateria-media'
+                : 'bateria-alta';
+
+        tarjeta.className = 'robot-card ' + estado;
+
+        tarjeta.innerHTML = `
+            <div class="robot-encabezado">
+                <div class="robot-icono">
+                    <i class="bi bi-robot"></i>
+                </div>
+
+                <strong class="robot-nombre"></strong>
+            </div>
+
+            <span class="robot-estado"></span>
+
+            <div class="robot-bateria-info">
+                <span>
+                    <i class="bi bi-battery-half"></i>
+                    Batería
+                </span>
+
+                <strong>${bateria}%</strong>
+            </div>
+
+            <div class="robot-bateria-barra">
+                <div class="${colorBateria}"
+                     style="width: ${bateria}%">
+                </div>
+            </div>
+        `;
+
+        tarjeta.querySelector('.robot-nombre').textContent =
+            robot.nombre;
+
+        tarjeta.querySelector('.robot-estado').textContent =
+            robot.estado.replaceAll('_', ' ');
+
+        contenedor.appendChild(tarjeta);
+
+    });
+
+}
+function formatearDuracion(segundos) {
+
+    const dias = Math.floor(segundos / 86400);
+
+    const horas = Math.floor(
+        (segundos % 86400) / 3600
+    );
+
+    const minutos = Math.floor(
+        (segundos % 3600) / 60
+    );
+
+    const restantes = segundos % 60;
+
+    if (dias > 0) {
+        return `${dias} d ${horas} h`;
+    }
+
+    if (horas > 0) {
+        return `${horas} h ${minutos} min`;
+    }
+
+    if (minutos > 0) {
+        return `${minutos} min ${restantes} s`;
+    }
+
+    return `${restantes} s`;
+}
+function mostrarDistribucion(distribucion) {
+
+    const estados = [
+        'SOLICITADO',
+        'ASIGNADO',
+        'EN_CAMINO',
+        'EN_EJECUCION',
+        'COMPLETADO',
+        'CANCELADO',
+        'RECHAZADO'
+    ];
+
+    const etiquetas = [
+        'Solicitados',
+        'Asignados',
+        'En camino',
+        'En ejecución',
+        'Completados',
+        'Cancelados',
+        'Rechazados'
+    ];
+
+    const colores = [
+        '#94a3b8',
+        '#3b82f6',
+        '#8b5cf6',
+        '#f59e0b',
+        '#10b981',
+        '#64748b',
+        '#ef4444'
+    ];
+
+    const cantidades = estados.map(
+        estado => Number(distribucion[estado] ?? 0)
+    );
+
+    const total = cantidades.reduce(
+        (acumulado, cantidad) => acumulado + cantidad,
+        0
+    );
+
+    const completados = Number(
+        distribucion.COMPLETADO ?? 0
+    );
+
+    const porcentaje = total > 0
+        ? (completados / total * 100).toFixed(1)
+        : 0;
+
+    document.getElementById('grafica-total')
+        .textContent = total;
+
+    document.getElementById('grafica-completados')
+        .textContent = completados;
+
+    document.getElementById('grafica-porcentaje')
+        .textContent = porcentaje + '%';
+
+    if (typeof Chart === 'undefined') {
+        return;
+    }
+
+    const canvas = document.getElementById(
+        'grafica-mandados'
+    );
+
+    if (graficaMandados) {
+
+        graficaMandados.data.datasets[0].data =
+            cantidades;
+
+        graficaMandados.update('none');
+
+        return;
+    }
+
+    graficaMandados = new Chart(canvas, {
+
+        type: 'doughnut',
+
+        data: {
+            labels: etiquetas,
+
+            datasets: [{
+                data: cantidades,
+                backgroundColor: colores,
+                borderWidth: 0,
+                hoverOffset: 8
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '68%',
+
+            plugins: {
+                legend: {
+                    position: 'bottom',
+
+                    labels: {
+                        usePointStyle: true,
+                        padding: 16,
+
+                        font: {
+                            size: 11
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
 
     function mostrarMandados(mandados) {
 
@@ -162,8 +448,7 @@ formulario.addEventListener('submit', async function (evento) {
                 'estado-mandado estado-' +
                 mandado.estado.toLowerCase();
 
-            estado.textContent =
-                mandado.estado.replaceAll('_', ' ');
+            estado.textContent = mandado.estado_nombre;
 
             celdaEstado.appendChild(estado);
 
@@ -173,6 +458,12 @@ formulario.addEventListener('submit', async function (evento) {
             );
 
             agregarCelda(fila, mandado.fecha);
+            const celdaDuracion = agregarCelda(
+    fila,
+    formatearDuracion(mandado.duracion)
+);
+
+celdaDuracion.classList.add('duracion-mandado');
 
             const acciones = agregarCelda(fila, '');
 
@@ -274,9 +565,15 @@ formulario.addEventListener('submit', async function (evento) {
 
             document.getElementById('stat-completadas').textContent =
                 datos.estadisticas.completadas;
+                document.getElementById('stat-robots').textContent =
+    datos.estadisticas.robots_disponibles +
+    ' / ' +
+    datos.estadisticas.robots_totales;
 
             mostrarMandados(datos.mandados);
-
+            mostrarDistribucion(datos.distribucion);
+            detectarNuevasSolicitudes(datos.ultimas_solicitudes);
+            mostrarRobots(datos.robots);
             conexion.textContent = 'Sistema conectado';
 
             document.getElementById('ultima-actualizacion').textContent =

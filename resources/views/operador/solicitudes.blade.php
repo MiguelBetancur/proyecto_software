@@ -91,9 +91,86 @@
         <strong id="stat-completadas">0</strong>
         <small>Finalizadas con éxito</small>
     </article>
+    <article class="card estadistica-card">
+    <div class="estadistica-icono icono-verde">
+        <i class="bi bi-robot"></i>
+    </div>
+
+    <span>Robots disponibles</span>
+
+    <strong id="stat-robots">— / —</strong>
+
+    <small>Listos para nuevos mandados</small>
+</article>
 
 </div>
 
+<!-- DISTRIBUCIÓN DE MANDADOS -->
+
+<section class="card distribucion-panel">
+
+    <div class="distribucion-encabezado">
+        <h2>
+            <i class="bi bi-pie-chart-fill"></i>
+            Distribución de mandados
+        </h2>
+
+        <p>Resumen general de solicitudes por estado</p>
+    </div>
+
+    <div class="distribucion-grid">
+
+        <div class="distribucion-grafica">
+            <canvas id="grafica-mandados"></canvas>
+        </div>
+
+        <div class="distribucion-resumen">
+
+            <div class="distribucion-dato">
+                <span>Total de mandados</span>
+                <strong id="grafica-total">0</strong>
+            </div>
+
+            <div class="distribucion-dato">
+                <span>Tasa de finalización</span>
+                <strong id="grafica-porcentaje">0%</strong>
+            </div>
+
+            <div class="distribucion-dato">
+                <span>Mandados completados</span>
+                <strong id="grafica-completados">0</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+<!-- FLOTA DE ROBOTS -->
+
+<section class="card flota-panel">
+
+    <div class="flota-encabezado">
+        <div>
+            <h2>
+                <i class="bi bi-robot"></i>
+                Flota de robots
+            </h2>
+
+            <p>
+                Monitoreo de disponibilidad y batería
+            </p>
+        </div>
+
+        <span class="flota-contador" id="flota-contador">
+            Cargando...
+        </span>
+    </div>
+
+    <div class="flota-grid" id="flota-robots">
+    </div>
+
+</section>
 <!-- SOLICITUDES -->
 
 <div class="card">
@@ -194,7 +271,8 @@
                     <th>Estado</th>
                     <th>Robot</th>
                     <th>Fecha</th>
-                    <th>Acciones</th>
+<th>Duración</th>
+<th>Acciones</th>
                 </tr>
 
             </thead>
@@ -322,11 +400,16 @@
     </form>
 
 </dialog>
+
+<div id="alertas-operador"
+     class="alertas-operador"
+     aria-live="polite">
+</div>
 @endsection
 
 
 @push('scripts')
-
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
 <script src="{{ asset('js/operador.js') }}"></script>
 
 <script>
