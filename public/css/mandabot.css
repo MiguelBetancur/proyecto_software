@@ -1582,15 +1582,13 @@ img {
 /* =========================================
    ESTADISTICAS
 ========================================= */
-
 .estadisticas-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 18px;
 
     margin-bottom: 35px;
 }
-
 .estadistica-card {
     padding: 22px;
 }
@@ -2270,4 +2268,345 @@ textarea.form-control {
 #guardar-estado:disabled {
     opacity: 0.6;
     cursor: wait;
+}
+
+
+
+
+
+/* =================================
+   FLOTA DE ROBOTS
+================================= */
+
+.flota-panel {
+    padding: 24px;
+    margin-bottom: 28px;
+}
+
+.flota-encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.flota-encabezado h2 {
+    font-size: 19px;
+    margin: 0 0 6px;
+}
+
+.flota-encabezado p {
+    color: #64748b;
+    font-size: 13px;
+    margin: 0;
+}
+
+.flota-contador {
+    background: #ccfbf1;
+    color: #0f766e;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.flota-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit, minmax(160px, 1fr)
+    );
+    gap: 15px;
+}
+
+.robot-card {
+    padding: 18px;
+    border: 1px solid #94a3b84d;
+    border-radius: 14px;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.robot-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px #0000000d;
+}
+
+.robot-encabezado {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.robot-icono {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    font-size: 22px;
+}
+
+.robot-nombre {
+    font-size: 15px;
+}
+
+.robot-estado {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 6px;
+}
+
+.disponible .robot-icono,
+.disponible .robot-estado {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.ocupado .robot-icono,
+.ocupado .robot-estado {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.fuera-servicio .robot-icono,
+.fuera-servicio .robot-estado {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.robot-bateria-info {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+    margin-bottom: 8px;
+    font-size: 12px;
+}
+
+.robot-bateria-barra {
+    height: 7px;
+    background: #94a3b833;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.robot-bateria-barra > div {
+    height: 100%;
+    border-radius: 10px;
+    transition: width .4s ease;
+}
+
+.bateria-alta {
+    background: #10b981;
+}
+
+.bateria-media {
+    background: #f59e0b;
+}
+
+.bateria-baja {
+    background: #ef4444;
+}
+
+
+/* DURACIÓN DE MANDADOS */
+
+.duracion-mandado {
+    font-size: 13px;
+    font-weight: 600;
+    color: #0d9488;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* =================================
+   ALERTAS DE NUEVAS SOLICITUDES
+================================= */
+
+.alertas-operador {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: min(360px, calc(100vw - 50px));
+}
+
+.alerta-solicitud {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px;
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #14b8a6;
+    border-radius: 14px;
+    box-shadow: 0 8px 30px #00000033;
+    overflow: hidden;
+    animation: entrada-alerta .3s ease;
+}
+
+.alerta-solicitud-icono {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: #14b8a622;
+    color: #2dd4bf;
+    font-size: 20px;
+}
+
+.alerta-solicitud-contenido {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.alerta-solicitud-contenido strong {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.alerta-mandado {
+    font-size: 12px;
+    color: #2dd4bf;
+}
+
+.alerta-solicitud-contenido p {
+    font-size: 12px;
+    color: #cbd5e1;
+    margin: 6px 0 0;
+}
+
+.alerta-cerrar {
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    cursor: pointer;
+}
+
+.alerta-cerrar:hover {
+    color: white;
+}
+
+.alerta-progreso {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: #14b8a6;
+    animation: progreso-alerta 6s linear forwards;
+}
+
+@keyframes entrada-alerta {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes progreso-alerta {
+    from {
+        width: 100%;
+    }
+
+    to {
+        width: 0%;
+    }
+}
+
+
+
+
+/* =================================
+   DISTRIBUCIÓN DE MANDADOS
+================================= */
+
+.distribucion-panel {
+    padding: 24px;
+    margin-bottom: 28px;
+}
+
+.distribucion-encabezado {
+    margin-bottom: 25px;
+}
+
+.distribucion-encabezado h2 {
+    font-size: 19px;
+    margin: 0 0 6px;
+}
+
+.distribucion-encabezado h2 i {
+    color: #0d9488;
+    margin-right: 6px;
+}
+
+.distribucion-encabezado p {
+    color: #64748b;
+    font-size: 13px;
+    margin: 0;
+}
+
+.distribucion-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    align-items: center;
+    gap: 35px;
+}
+
+.distribucion-grafica {
+    position: relative;
+    height: 290px;
+    min-width: 0;
+}
+
+.distribucion-resumen {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.distribucion-dato {
+    padding: 18px;
+    border: 1px solid #94a3b84d;
+    border-radius: 12px;
+    background: #94a3b80a;
+}
+
+.distribucion-dato span {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.distribucion-dato strong {
+    font-size: 30px;
+    font-weight: 700;
+    color: #0d9488;
+}
+
+@media (max-width: 768px) {
+
+    .distribucion-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .distribucion-grafica {
+        height: 260px;
+    }
 }
