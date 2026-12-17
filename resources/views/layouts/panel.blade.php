@@ -37,7 +37,7 @@
                 Mi panel
 
             </a>
-
+            @if(auth()->user()->esCliente())
             <a href="{{ route('mandados.create') }}"
                class="{{ request()->routeIs('mandados.create') ? 'activo' : '' }}">
 
@@ -58,6 +58,24 @@
                 <i class="bi bi-ticket-perforated"></i>
                 Mis turnos
             </span>
+
+            @endif
+
+        @if(auth()->user()->esOperador() || auth()->user()->esAdministrador())
+
+            @if(Route::has('operador.solicitudes'))
+
+                <a href="{{ route('operador.solicitudes') }}"
+                class="{{ request()->routeIs('operador.*') ? 'activo' : '' }}">
+
+                    <i class="bi bi-clipboard-data"></i>
+                    Gestionar solicitudes
+
+                </a>
+
+            @endif
+
+        @endif
 
             @php($noLeidas = auth()->user()->notificacionesNoLeidas()->count())
 
@@ -134,6 +152,12 @@
                 const respuesta = await fetch('{{ route('notificaciones.contador') }}', {
                     headers: { 'Accept': 'application/json' }
                 });
+                if (respuesta.status === 401 || respuesta.status === 419) {
+
+                    window.location.href = "{{ route('login') }}";
+
+                    return;
+                }
                 if (!respuesta.ok) return;
                 const datos = await respuesta.json();
                 contador.textContent = datos.no_leidas;

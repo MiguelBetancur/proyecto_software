@@ -6,7 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HistorialEstadoController;
 use App\Http\Controllers\MandadoController;
 use App\Http\Controllers\NotificacionController;
-
+use App\Http\Controllers\OperadorController;
 Route::get('/', function () {
     return view('inicio');
 })->name('inicio');
@@ -28,32 +28,59 @@ Route::middleware('guest')->group(function () {
         ->name('registro.post');
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'inactividad'])->group(function () {
 
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
 
-    // SCRUM-21 a SCRUM-24: solicitar, listar, ver y cancelar mandados
-    Route::get('/mandados', [MandadoController::class, 'index'])
-        ->name('mandados.index');
+    // RUTAS EXCLUSIVAS DEL CLIENTE
 
-    Route::post('/mandados', [MandadoController::class, 'store'])
-        ->name('mandados.store');
+    Route::middleware('rol:CLIENTE')->group(function () {
 
-    Route::get('/mandados/nuevo', [MandadoController::class, 'create'])
-        ->name('mandados.create');
+        Route::get('/mandados', [MandadoController::class, 'index'])
+            ->name('mandados.index');
 
-    Route::post('/mandados/confirmar', [MandadoController::class, 'confirmar'])
-        ->name('mandados.confirmar');
+        Route::post('/mandados', [MandadoController::class, 'store'])
+            ->name('mandados.store');
 
-    // Debe ir después de /mandados/nuevo para que "nuevo" no se tome como un id.
-    Route::get('/mandados/{mandado}', [MandadoController::class, 'show'])
-        ->name('mandados.show');
+        Route::get('/mandados/nuevo', [MandadoController::class, 'create'])
+            ->name('mandados.create');
 
-    Route::post('/mandados/{mandado}/cancelar', [MandadoController::class, 'cancelar'])
-        ->name('mandados.cancelar');
+        Route::post('/mandados/confirmar', [MandadoController::class, 'confirmar'])
+            ->name('mandados.confirmar');
 
-    // SCRUM-30: notificaciones
+        Route::get('/mandados/{mandado}', [MandadoController::class, 'show'])
+            ->name('mandados.show');
+
+        Route::post('/mandados/{mandado}/cancelar', [MandadoController::class, 'cancelar'])
+            ->name('mandados.cancelar');
+    });
+
+    // SCRUM-35: PANEL DEL OPERADOR
+
+    Route::prefix('operador')
+        ->name('operador.')
+        ->middleware('rol:OPERADOR,ADMINISTRADOR')
+        ->group(function () {
+
+            Route::get('/solicitudes', [
+                OperadorController::class,
+                'index'
+            ])->name('solicitudes');
+
+            Route::get('/solicitudes/datos', [
+                OperadorController::class,
+                'datos'
+            ])->name('datos');
+            Route::post('/solicitudes/{mandado}/estado', [
+                OperadorController::class,
+                'cambiarEstado'
+            ])->name('cambiarEstado');
+
+        });
+
+    // SCRUM-30: NOTIFICACIONES
+
     Route::get('/notificaciones', [NotificacionController::class, 'index'])
         ->name('notificaciones.index');
 
@@ -66,10 +93,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/notificaciones/{notificacion}/leida', [NotificacionController::class, 'marcarLeida'])
         ->name('notificaciones.leer');
 
-    // SCRUM-29: historial de estados de un mandado
+    // SCRUM-29: HISTORIAL DE ESTADOS
+
     Route::get('/mandados/{mandado}/historial', [HistorialEstadoController::class, 'show'])
+        ->middleware('rol:CLIENTE,OPERADOR,ADMINISTRADOR')
         ->name('mandados.historial');
 
     Route::post('/logout', [AuthController::class, 'cerrarSesion'])
         ->name('logout');
-});
+}); 
