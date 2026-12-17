@@ -27,8 +27,8 @@ function abrirModal(mandado) {
         '#' + String(mandado.id).padStart(5, '0')
         + ' · ' + mandado.tipo;
 
-    document.getElementById('modal-estado-actual').textContent =
-        mandado.estado.replaceAll('_', ' ');
+document.getElementById('modal-estado-actual').textContent =
+    mandado.estado_nombre;
 
     selectorEstado.replaceChildren();
 
@@ -38,7 +38,7 @@ function abrirModal(mandado) {
 
         opcion.value = estado;
 
-        opcion.textContent = estado.replaceAll('_', ' ');
+      opcion.textContent = mandado.nombres_estados[estado] ?? estado;
 
         selectorEstado.appendChild(opcion);
 
@@ -448,8 +448,7 @@ function mostrarDistribucion(distribucion) {
                 'estado-mandado estado-' +
                 mandado.estado.toLowerCase();
 
-            estado.textContent =
-                mandado.estado.replaceAll('_', ' ');
+            estado.textContent = mandado.estado_nombre;
 
             celdaEstado.appendChild(estado);
 

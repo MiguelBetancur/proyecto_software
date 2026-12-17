@@ -80,8 +80,15 @@ class OperadorController extends Controller
                     'cliente' => $mandado->user?->name,
                     'tipo' => $mandado->tipo?->nombre,
                     'estado' => $mandado->estado,
-                    'transiciones' => app(EstadoMandadoService::class)
-                        ->siguientes($mandado),
+                    'estado_nombre' => EstadoMandadoService::nombre(
+    $mandado->estado
+),
+
+'nombres_estados' => EstadoMandadoService::NOMBRES,
+                  'transiciones' => array_values(array_diff(
+    app(EstadoMandadoService::class)->siguientes($mandado),
+    ['CANCELADO']
+)),
 
                     'url_cambiar_estado' => route(
                         'operador.cambiarEstado',
@@ -153,8 +160,7 @@ class OperadorController extends Controller
     AsignacionRobotService $asignacion
 ) {
     $datos = $request->validate([
-        'estado' => 'required|string|in:ASIGNADO,EN_CAMINO,EN_EJECUCION,COMPLETADO,CANCELADO,RECHAZADO',
-        'observacion' => 'nullable|string|max:500',
+'estado' => 'required|string|in:ASIGNADO,EN_CAMINO,EN_EJECUCION,COMPLETADO,RECHAZADO',        'observacion' => 'nullable|string|max:500',
     ]);
 
     try {
