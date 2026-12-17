@@ -72,6 +72,10 @@ Route::middleware(['auth', 'inactividad'])->group(function () {
                 OperadorController::class,
                 'datos'
             ])->name('datos');
+            Route::post('/solicitudes/{mandado}/estado', [
+                OperadorController::class,
+                'cambiarEstado'
+            ])->name('cambiarEstado');
 
         });
 

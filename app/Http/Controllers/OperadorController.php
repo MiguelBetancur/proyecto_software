@@ -5,6 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Mandado;
 use App\Models\TipoMandado;
 use Illuminate\Http\Request;
+use App\Services\EstadoMandadoService;
+use App\Services\AsignacionRobotService;
+use App\Exceptions\TransicionInvalidaException;
+use Illuminate\Support\Facades\DB;
+
 
 class OperadorController extends Controller
 {
@@ -66,6 +71,13 @@ class OperadorController extends Controller
                     'cliente' => $mandado->user?->name,
                     'tipo' => $mandado->tipo?->nombre,
                     'estado' => $mandado->estado,
+                    'transiciones' => app(EstadoMandadoService::class)
+                        ->siguientes($mandado),
+
+                    'url_cambiar_estado' => route(
+                        'operador.cambiarEstado',
+                        $mandado
+                    ),
                     'robot' => $mandado->simulacionActiva?->robot?->nombre,
                     'fecha' => $mandado->confirmado_en?->format('d/m/Y H:i'),
                     'historial' => route(
@@ -101,4 +113,83 @@ class OperadorController extends Controller
             'mandados' => $mandados,
         ]);
     }
+    public function cambiarEstado(
+    Request $request,
+    Mandado $mandado,
+    EstadoMandadoService $estados,
+    AsignacionRobotService $asignacion
+) {
+    $datos = $request->validate([
+        'estado' => 'required|string|in:ASIGNADO,EN_CAMINO,EN_EJECUCION,COMPLETADO,CANCELADO,RECHAZADO',
+        'observacion' => 'nullable|string|max:500',
+    ]);
+
+    try {
+
+        DB::transaction(function () use (
+            $request,
+            $mandado,
+            $datos,
+            $estados,
+            $asignacion
+        ) {
+
+            $mandado = Mandado::query()
+                ->lockForUpdate()
+                ->findOrFail($mandado->id);
+
+            $nuevoEstado = $datos['estado'];
+
+            if (!$estados->puedeCambiar($mandado, $nuevoEstado)) {
+                throw new TransicionInvalidaException(
+                    'La transición seleccionada no está permitida.'
+                );
+            }
+
+            if ($nuevoEstado === 'ASIGNADO') {
+
+                $robot = $asignacion->asignar($mandado);
+
+                if (!$robot) {
+                    throw new TransicionInvalidaException(
+                        'No hay robots disponibles.'
+                    );
+                }
+
+                $mandado->historialEstados()
+                    ->where('estado_nuevo', 'ASIGNADO')
+                    ->latest('id')
+                    ->firstOrFail()
+                    ->update([
+                        'user_id' => $request->user()->id,
+                        'observacion' =>
+                            "Robot {$robot->nombre} asignado por el operador. "
+                            . ($datos['observacion'] ?? ''),
+                    ]);
+
+            } else {
+
+                $estados->cambiarEstado(
+                    $mandado,
+                    $nuevoEstado,
+                    $request->user(),
+                    $datos['observacion'] ?? null
+                );
+
+            }
+
+        });
+
+        return response()->json([
+            'message' => 'Estado actualizado correctamente.',
+        ]);
+
+    } catch (TransicionInvalidaException $e) {
+
+        return response()->json([
+            'message' => $e->getMessage(),
+        ], 422);
+
+    }
+}
 }

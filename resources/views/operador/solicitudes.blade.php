@@ -223,7 +223,107 @@
 
 </div>
 
+
+<dialog id="modal-estado" class="modal-estado">
+
+    <form id="form-estado">
+
+        <div class="modal-encabezado">
+
+            <div>
+                <span class="panel-etiqueta">
+                    GESTIÓN DE SOLICITUDES
+                </span>
+
+                <h2>Cambiar estado</h2>
+
+                <p id="modal-mandado"></p>
+            </div>
+
+            <button type="button"
+                    id="cerrar-modal"
+                    class="modal-cerrar">
+
+                <i class="bi bi-x-lg"></i>
+
+            </button>
+
+        </div>
+
+        <div class="modal-cuerpo">
+
+            <div class="modal-estado-actual">
+
+                <span>Estado actual</span>
+
+                <strong id="modal-estado-actual"></strong>
+
+            </div>
+
+            <div class="form-group">
+
+                <label class="form-label" for="nuevo-estado">
+                    Nuevo estado
+                </label>
+
+                <select id="nuevo-estado"
+                        class="form-control"
+                        required>
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label class="form-label" for="observacion">
+                    Observación
+                </label>
+
+                <textarea id="observacion"
+                          class="form-control"
+                          rows="4"
+                          maxlength="500"
+                          placeholder="Describe el motivo del cambio..."></textarea>
+
+                <small class="text-muted">
+                    Máximo 500 caracteres.
+                </small>
+
+            </div>
+
+            <div id="modal-error"
+                 class="alerta alerta-error"
+                 hidden>
+            </div>
+
+        </div>
+
+        <div class="modal-acciones">
+
+            <button type="button"
+                    id="cancelar-modal"
+                    class="btn btn-outline">
+
+                Cancelar
+
+            </button>
+
+            <button type="submit"
+                    id="guardar-estado"
+                    class="btn btn-primary">
+
+                <i class="bi bi-check-circle"></i>
+                Confirmar cambio
+
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
 @endsection
+
 
 @push('scripts')
 
